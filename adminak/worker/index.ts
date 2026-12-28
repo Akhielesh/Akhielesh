@@ -85,11 +85,6 @@ export class AdminakContainer extends Container<Env> {
     this.envVars = containerEnv(env);
   }
 
-  /** The container's only route to R2: plain HTTP to backup.internal, answered here with the BACKUP binding. */
-  static override outboundByHost = {
-    "backup.internal": (request: Request, env: Env) => handleBackupRequest(request, env.BACKUP),
-  };
-
   override onStart(): void {
     console.log("adminak container started");
   }
@@ -103,6 +98,15 @@ export class AdminakContainer extends Container<Env> {
     throw error;
   }
 }
+
+/**
+ * The container's only route to R2: plain HTTP to backup.internal, answered here with the BACKUP binding.
+ * This has to be an assignment. The library registers the handler in a setter on Container, and a `static`
+ * class field defines a new property instead of calling it, so the request would go to the public internet.
+ */
+AdminakContainer.outboundByHost = {
+  "backup.internal": (request: Request, env: Env) => handleBackupRequest(request, env.BACKUP),
+};
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
