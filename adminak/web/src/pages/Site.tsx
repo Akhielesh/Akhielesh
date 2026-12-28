@@ -32,7 +32,7 @@ function Kpis({ data }: { data: SiteAnalytics }) {
       <Stat label="Visitors" value={count(s.uniqueVisitors)} hint={`${count(s.returningVisitors)} returning`} />
       <Stat label="Pageviews" value={count(s.pageviews)} hint={s.uniqueVisitors ? `${(s.pageviews / s.uniqueVisitors).toFixed(1)} per visitor` : "None yet"} />
       <Stat label="On the site now" value={count(s.liveVisitors)} hint="Last few minutes" tone={s.liveVisitors ? "good" : "neutral"} />
-      <Stat label="Average visit" value={duration(s.avgVisitDurationSeconds)} hint="Active time" />
+      <Stat label="Average visit" value={duration(s.avgVisitDurationSeconds)} hint="First to last activity" />
       <Stat label="Engaged sessions" value={count(s.engagedSessions)} hint="10s+, 2nd section or click" />
       <Stat label="Bounce rate" value={percent(s.bounceRate)} hint="Left without engaging" />
       <Stat label="Top region" value={s.topRegion || "—"} hint="By visits" className="col-span-2" />
