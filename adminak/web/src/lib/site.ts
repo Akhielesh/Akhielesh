@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { AgentActivityData } from "../components/agents";
 import { get, post } from "./api";
@@ -52,6 +51,7 @@ export interface SiteAnalytics {
     topRegion: string;
   };
   trends: SiteTrendPoint[];
+  /** `visits` counts pageviews in all three lists: locations, referrers and devices. */
   locations: SiteLocation[];
   home?: SiteHome | null;
   pages: { path: string; title: string; views: number; uniqueVisitors: number }[];
@@ -77,21 +77,22 @@ export const useSiteAgents = () => useQuery({ queryKey: ["site", "agents"], quer
 const VISITOR_KEY = "akhielesh-analytics-visitor-id";
 const EXCLUDED_KEY = "adminak-excluded-visitor";
 
-/** Signed in here means this browser is the owner's: tell the website to leave its visits out of the numbers. */
-export function useExcludeOwnVisits() {
-  useEffect(() => {
-    if (!SITE_ANALYTICS) return;
-    void (async () => {
-      try {
-        let id = localStorage.getItem(VISITOR_KEY);
-        // Never been to the website in this browser: claim the id now, so the first visit is already excluded.
-        if (!id) localStorage.setItem(VISITOR_KEY, (id = crypto.randomUUID()));
-        if (localStorage.getItem(EXCLUDED_KEY) === id) return;
-        await post("/site/exclude-self", { visitorId: id });
-        localStorage.setItem(EXCLUDED_KEY, id);
-      } catch {
-        // Storage off or the website unreachable: try again on the next load.
-      }
-    })();
-  }, []);
-}
+/**
+ * Signed in here means this browser is the owner's: tells the website to leave its visits out of the numbers.
+ * True once the website has confirmed it.
+ */
+export const useOwnVisitsExcluded = () =>
+  useQuery({
+    queryKey: ["site", "exclude-self"],
+    enabled: Boolean(SITE_ANALYTICS),
+    staleTime: Infinity,
+    queryFn: async () => {
+      let id = localStorage.getItem(VISITOR_KEY);
+      // Never been to the website in this browser: claim the id now, so the first visit is already excluded.
+      if (!id) localStorage.setItem(VISITOR_KEY, (id = crypto.randomUUID()));
+      if (localStorage.getItem(EXCLUDED_KEY) === id) return true;
+      await post("/site/exclude-self", { visitorId: id });
+      localStorage.setItem(EXCLUDED_KEY, id);
+      return true;
+    },
+  }).data === true;

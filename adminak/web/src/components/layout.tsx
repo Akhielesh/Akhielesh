@@ -9,7 +9,7 @@ import { useTheme, type ThemePref } from "../lib/theme";
 import { cn } from "../lib/utils";
 import { errorMessage } from "../lib/api";
 import { haptic, useAppBadge, useKeyboardOpen, useScrolled } from "../lib/native";
-import { useExcludeOwnVisits } from "../lib/site";
+import { useOwnVisitsExcluded } from "../lib/site";
 import { ALL_NAV, BOTTOM_NAV, NAV, titleFor, type NavItem } from "./nav";
 import { OfflineBar, PullToRefresh } from "./native";
 import { Sheet } from "./sheet";
@@ -370,7 +370,7 @@ export function AppShell() {
   const keyboard = useKeyboardOpen();
   const accounts = useAccounts();
   useAppBadge(counts.data?.new ?? 0);
-  useExcludeOwnVisits();
+  useOwnVisitsExcluded();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

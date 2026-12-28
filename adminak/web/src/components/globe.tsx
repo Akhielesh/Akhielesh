@@ -76,9 +76,9 @@ function markerElement(l: SiteLocation, share: string, onClick: () => void) {
     node("gm-tag", `${l.country || "??"} · ${count(l.visits)}`),
     node("gm-card", undefined, [
       node("gm-name", placeOf(l)),
-      node("gm-big", `${count(l.visits)} visits · ${share}%`),
+      node("gm-big", `${count(l.visits)} pageviews · ${share}%`),
       row("Unique visitors", count(l.uniqueVisitors)),
-      row("Recent visits", count(l.recentVisits)),
+      row("Recent pageviews", count(l.recentVisits)),
       row("Last seen", timeAgo(l.lastSeenAt)),
     ]),
   ]);
@@ -102,7 +102,9 @@ function Globe({ look, locations, home }: { look: (typeof LOOK)["light"]; locati
   const markers = useRef(new Map<string, { marker: Marker; el: HTMLElement }>());
   const reducedMotion = useRef(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [spin, setSpin] = useState(!reducedMotion.current);
+  // The spin restarts the camera four times a second, which would cut any other movement short: it waits after each one.
   const lastTouch = useRef(0);
+  const pauseSpin = () => (lastTouch.current = Date.now());
   const [status, setStatus] = useState<string | null>("Loading the map…");
   const [focus, setFocus] = useState<string | null>(null);
 
@@ -160,7 +162,7 @@ function Globe({ look, locations, home }: { look: (typeof LOOK)["light"]; locati
         setMap(ready);
       });
       ready.on("error", () => setStatus((s) => (s ? "Map tiles are unreachable." : s)));
-      for (const event of ["mousedown", "touchstart", "wheel"] as const) ready.on(event, () => (lastTouch.current = Date.now()));
+      for (const event of ["mousedown", "touchstart", "wheel"] as const) ready.on(event, pauseSpin);
       observer = new ResizeObserver(([entry]) => {
         ready.resize();
         // Setting padding stops a running animation, so only when it changes.
@@ -189,7 +191,7 @@ function Globe({ look, locations, home }: { look: (typeof LOOK)["light"]; locati
 
   const flyTo = (l: SiteLocation, zoom: number) => {
     setFocus(keyOf(l));
-    lastTouch.current = Date.now();
+    pauseSpin();
     map?.flyTo({ center: [l.longitude, l.latitude], zoom, duration: 1800, curve: 1.6 });
   };
   const fly = useRef(flyTo);
@@ -221,19 +223,24 @@ function Globe({ look, locations, home }: { look: (typeof LOOK)["light"]; locati
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, JSON.stringify(locations), home?.name]);
 
+  const zoomBy = (levels: number) => {
+    pauseSpin();
+    map?.zoomTo(map.getZoom() + levels, { duration: 600 });
+  };
+
   const max = Math.max(1, ...locations.map((l) => l.visits));
   const button = "grid size-9 place-items-center rounded-xl border";
   const control = cn(button, "border-line bg-surface/90 text-ink-2 backdrop-blur hover:text-ink");
   return (
     <div className="relative">
       <div className="relative h-[380px] bg-surface-2 sm:h-[560px]">
-        <div ref={stage} className="visitor-map absolute! inset-0" role="img" aria-label={`Map of visitors in ${locations.length} place${locations.length === 1 ? "" : "s"}`} />
+        <div ref={stage} className="visitor-map absolute! inset-0" onKeyDown={pauseSpin} role="img" aria-label={`Map of visitors in ${locations.length} place${locations.length === 1 ? "" : "s"}`} />
         {status ? <p className="pointer-events-none absolute inset-0 grid place-items-center text-[13px] text-muted">{status}</p> : null}
         <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5">
-          <button type="button" className={control} aria-label="Zoom in" onClick={() => map?.zoomTo(map.getZoom() + 1.4, { duration: 600 })}>
+          <button type="button" className={control} aria-label="Zoom in" onClick={() => zoomBy(1.4)}>
             <Plus className="size-4" aria-hidden />
           </button>
-          <button type="button" className={control} aria-label="Zoom out" onClick={() => map?.zoomTo(map.getZoom() - 1.4, { duration: 600 })}>
+          <button type="button" className={control} aria-label="Zoom out" onClick={() => zoomBy(-1.4)}>
             <Minus className="size-4" aria-hidden />
           </button>
           <button
@@ -242,6 +249,7 @@ function Globe({ look, locations, home }: { look: (typeof LOOK)["light"]; locati
             aria-label="Reset the view"
             onClick={() => {
               setFocus(null);
+              pauseSpin();
               map?.flyTo({ ...homeView(stage.current?.clientWidth ?? 0), duration: 1600 });
             }}
           >

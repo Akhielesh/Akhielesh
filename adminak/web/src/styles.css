@@ -417,6 +417,12 @@
   border: 1px solid var(--series);
   animation: gm-pulse 2.4s ease-out infinite;
 }
+/* The general reduced-motion rule only shortens animations, which makes an endless one flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .gm-pulse {
+    display: none;
+  }
+}
 @keyframes gm-pulse {
   from {
     scale: 1;
