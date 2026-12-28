@@ -13,5 +13,5 @@ export function appUrl(path: string): string {
   return `${BASE}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-/** Link to the sibling site-analytics dashboard, when the console runs inside akhielesh.com. */
-export const SITE_DASHBOARD_URL = meta("adminak-site-dashboard");
+/** The website whose visitor analytics the console shows (akhielesh.com), or null when it runs on its own. */
+export const SITE_ANALYTICS = meta("adminak-site-analytics");

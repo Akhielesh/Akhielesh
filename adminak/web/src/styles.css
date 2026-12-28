@@ -34,6 +34,7 @@
   --low-soft: oklch(60% 0.1 230 / 0.11);
   --good-soft: oklch(62% 0.13 145 / 0.11);
   --series: oklch(58% 0.14 48);
+  --series-2: oklch(52% 0.125 245);
   --series-soft: oklch(64% 0.14 48 / 0.16);
   --grid: oklch(90% 0.005 65);
   --shadow: 0 1px 0 oklch(18% 0.012 65 / 0.02);
@@ -68,6 +69,7 @@
   --low-soft: oklch(74% 0.1 230 / 0.13);
   --good-soft: oklch(74% 0.13 145 / 0.13);
   --series: oklch(72% 0.14 48);
+  --series-2: oklch(66% 0.125 245);
   --series-soft: oklch(72% 0.14 48 / 0.2);
   --grid: oklch(24% 0.01 65);
   --shadow: none;
@@ -103,6 +105,7 @@
   --low-soft: rgba(143, 214, 201, 0.12);
   --good-soft: rgba(201, 245, 179, 0.12);
   --series: #a7e08e;
+  --series-2: #d9793b;
   --series-soft: rgba(167, 224, 142, 0.2);
   --grid: #16260f;
   --shadow: none;
@@ -370,4 +373,121 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Visitor map markers (components/globe.tsx builds them outside React). */
+.visitor-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: color-mix(in oklab, var(--surface) 90%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+}
+[data-theme="dark"] .visitor-map .maplibregl-ctrl-attrib-button,
+[data-theme="crt"] .visitor-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+.gm {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+.gm:hover,
+.gm.hot {
+  z-index: 30;
+}
+.gm-dot,
+.gm-pulse,
+.gm-home-mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+.gm-dot {
+  background: var(--series);
+  box-shadow: 0 0 0 2px var(--surface);
+  transition: scale 180ms;
+}
+.gm:hover .gm-dot,
+.gm.hot .gm-dot {
+  scale: 1.5;
+}
+.gm-pulse {
+  border: 1px solid var(--series);
+  animation: gm-pulse 2.4s ease-out infinite;
+}
+@keyframes gm-pulse {
+  from {
+    scale: 1;
+    opacity: 0.7;
+  }
+  to {
+    scale: 3.6;
+    opacity: 0;
+  }
+}
+.gm-tag {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  translate: 0 -50%;
+  font: 500 11px var(--font-mono);
+  color: var(--text-2);
+  white-space: nowrap;
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
+}
+.gm-card {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  translate: -50% 6px;
+  width: 220px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms, translate 160ms;
+}
+.gm:hover .gm-card,
+.gm.hot .gm-card {
+  opacity: 1;
+  translate: -50% 0;
+}
+.gm-name {
+  font: 400 20px/1.2 var(--font-serif);
+}
+.gm-big {
+  margin: 2px 0 8px;
+  font: 600 13px var(--font-sans);
+}
+.gm-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 12.5px/1.7 var(--font-sans);
+}
+.gm-key {
+  color: var(--muted);
+}
+.gm-home {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.gm-home-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  rotate: 45deg;
+  background: var(--series-2);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+/* On the other side from the visitor labels, which often sit right next to it. */
+.gm-home .gm-tag {
+  left: auto;
+  right: 18px;
 }

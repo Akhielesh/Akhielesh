@@ -15,7 +15,7 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   HOST: z.string().default("0.0.0.0"),
   APP_URL: optionalString,
-  SITE_DASHBOARD_URL: optionalString,
+  SITE_ANALYTICS: optionalString,
   DATA_DIR: z.string().default("./data"),
   APP_SECRET: optionalString,
   ADMIN_EMAIL: optionalString,
@@ -55,8 +55,11 @@ export interface AppConfig {
   appUrl: string;
   /** Path prefix the console is served under, from APP_URL's path ("" at the root, "/adminak" on akhielesh.com). */
   basePath: string;
-  /** Optional link to a sibling dashboard (the akhielesh.com site analytics), shown in the navigation. */
-  siteDashboardUrl?: string;
+  /**
+   * Name of the website around the console (akhielesh.com), when that site serves its visitor analytics to a
+   * signed-in console at <base>/api/site/*. Turns on the "Site analytics" page.
+   */
+  siteAnalytics?: string;
   secureCookies: boolean;
   dataDir: string;
   appSecret?: string;
@@ -105,7 +108,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     host: e.HOST,
     appUrl,
     basePath,
-    siteDashboardUrl: e.SITE_DASHBOARD_URL,
+    siteAnalytics: e.SITE_ANALYTICS,
     secureCookies: appUrl.startsWith("https://"),
     dataDir: e.DATA_DIR,
     appSecret: e.APP_SECRET,

@@ -1,4 +1,4 @@
-import { BASE } from "./lib/base";
+import { BASE, SITE_ANALYTICS } from "./lib/base";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,6 +20,7 @@ const RulesPage = lazy(() => import("./pages/Rules").then((m) => ({ default: m.R
 const AccountsPage = lazy(() => import("./pages/Accounts").then((m) => ({ default: m.AccountsPage })));
 const NotificationsPage = lazy(() => import("./pages/Notifications").then((m) => ({ default: m.NotificationsPage })));
 const SettingsPage = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })));
+const SitePage = lazy(() => import("./pages/Site").then((m) => ({ default: m.SitePage })));
 const AskPage = lazy(() => import("./pages/Ask").then((m) => ({ default: m.AskPage })));
 
 function FullScreenSpinner() {
@@ -89,6 +90,7 @@ export function App() {
         <Route path="life" element={<Lazy><DomainPage domain="life" /></Lazy>} />
         <Route path="inbox" element={<Lazy><InboxPage /></Lazy>} />
         <Route path="rules" element={<Lazy><RulesPage /></Lazy>} />
+        {SITE_ANALYTICS ? <Route path="site" element={<Lazy><SitePage /></Lazy>} /> : null}
         <Route path="accounts" element={<Lazy><AccountsPage /></Lazy>} />
         <Route path="notifications" element={<Lazy><NotificationsPage /></Lazy>} />
         <Route path="settings" element={<Lazy><SettingsPage /></Lazy>} />

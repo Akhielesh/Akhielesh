@@ -18,7 +18,8 @@ export default defineConfig({
     outDir: "../dist/web",
     emptyOutDir: true,
     sourcemap: false,
-    chunkSizeWarningLimit: 900,
+    // The map engine (Site analytics page only, loaded on demand) is one 950 kB file.
+    chunkSizeWarningLimit: 1000,
   },
   server: {
     port: 5173,

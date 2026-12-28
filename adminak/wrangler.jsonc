@@ -16,7 +16,7 @@
 
   "vars": {
     "APP_URL": "https://akhielesh.com/adminak",
-    "SITE_DASHBOARD_URL": "https://akhielesh.com/adminak/site/"
+    "SITE_ANALYTICS": "akhielesh.com"
   },
 
   // The database lives here between restarts (see src/server/backup.ts). Created once with: wrangler r2 bucket create adminak-backup
