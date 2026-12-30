@@ -316,3 +316,120 @@ export function BalanceChart({
     </ChartFrame>
   );
 }
+
+/** Tick step for a count axis: 1, 2 or 5 times a power of ten, never a fraction. */
+function countStep(max: number): number {
+  const raw = Math.max(1, max / 4);
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 5, 10].find((s) => s * magnitude >= raw)! * magnitude;
+}
+
+/** Two counts over the same time axis. The line above the plot is the legend, and reads out the hovered point. */
+export function TwoLineChart({ points, names, height = 220 }: { points: { label: string; a: number; b: number }[]; names: [string, string]; height?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(640);
+  const [active, setActive] = useState<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(200, Math.round(entry!.contentRect.width))));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  if (points.length < 2) return <p className="py-10 text-center text-sm text-muted">Not enough data for a trend yet.</p>;
+
+  const n = (value: number) => value.toLocaleString("en-US");
+  const peak = Math.max(1, ...points.map((p) => Math.max(p.a, p.b)));
+  const step = countStep(peak);
+  const max = Math.ceil(peak / step) * step;
+  const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step);
+  const left = 12 + String(n(max)).length * 7;
+  const right = width - 8;
+  const bottom = height - 24;
+  const x = (i: number) => left + (i / (points.length - 1)) * (right - left);
+  const y = (value: number) => bottom - (value / max) * (bottom - 8);
+  const line = (key: "a" | "b") => points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
+  const every = Math.ceil(points.length / Math.max(2, Math.floor((right - left) / 64)));
+  const tip = active === null ? null : points[active];
+  const series = [
+    { key: "a" as const, name: names[0], color: "var(--series)" },
+    { key: "b" as const, name: names[1], color: "var(--series-2)" },
+  ];
+
+  return (
+    <ChartFrame
+      title={
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {series.map((s) => (
+            <span key={s.key} className="inline-flex items-center gap-1.5">
+              <span className="h-0.5 w-3.5 rounded-full" style={{ background: s.color }} aria-hidden />
+              {tip ? <strong className="tabular text-ink">{n(tip[s.key])}</strong> : null}
+              {s.name}
+            </span>
+          ))}
+          {tip ? <span className="text-ink-2">{tip.label}</span> : null}
+        </span>
+      }
+      table={
+        <div className="max-h-72 overflow-auto rounded-xl border border-line">
+          <table className="tabular w-full text-sm">
+            <thead className="bg-surface-2 text-left text-[12px] text-muted">
+              <tr>
+                <th className="px-3 py-2 font-medium">When</th>
+                {names.map((name) => (
+                  <th key={name} className="px-3 py-2 text-right font-medium">{name}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[...points].reverse().map((p, i) => (
+                <tr key={i} className="border-t border-line">
+                  <td className="px-3 py-2">{p.label}</td>
+                  <td className="px-3 py-2 text-right">{n(p.a)}</td>
+                  <td className="px-3 py-2 text-right">{n(p.b)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      }
+    >
+      <div ref={box} className="w-full">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full touch-pan-y"
+          style={{ height }}
+          role="img"
+          aria-label={`${names.join(" and ")}: ${points.map((p) => `${p.label} ${p.a}, ${p.b}`).join("; ")}`}
+          onPointerMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const at = ((e.clientX - rect.left) / rect.width) * width;
+            setActive(Math.max(0, Math.min(points.length - 1, Math.round(((at - left) / (right - left)) * (points.length - 1)))));
+          }}
+          onPointerLeave={() => setActive(null)}
+        >
+          {ticks.map((t) => (
+            <g key={t}>
+              <line x1={left} x2={right} y1={y(t)} y2={y(t)} stroke={t ? "var(--grid)" : "var(--border-strong)"} />
+              <text x={left - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--muted)" className="tabular">
+                {n(t)}
+              </text>
+            </g>
+          ))}
+          {points.map((p, i) =>
+            i % every === 0 ? (
+              <text key={i} x={x(i)} y={height - 6} textAnchor={i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"} fontSize={11} fill="var(--muted)">
+                {p.label}
+              </text>
+            ) : null,
+          )}
+          {active !== null ? <line x1={x(active)} x2={x(active)} y1={8} y2={bottom} stroke="var(--border-strong)" /> : null}
+          {[...series].reverse().map((s) => (
+            <path key={s.key} d={line(s.key)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          ))}
+          {tip ? series.map((s) => <circle key={s.key} cx={x(active!)} cy={y(tip[s.key])} r={4.5} fill={s.color} stroke="var(--surface)" strokeWidth={2} />) : null}
+        </svg>
+      </div>
+    </ChartFrame>
+  );
+}

@@ -36,7 +36,9 @@ function createRootApp(ctx: AppContext) {
   const appOrigin = new URL(ctx.config.appUrl).origin;
   // Teller Connect (bank linking) is a script + iframe served by teller.io; allowed only when configured.
   const teller = ctx.config.teller ? " https://cdn.teller.io https://teller.io https://*.teller.io" : "";
-  const csp = `default-src 'self'; script-src 'self'${ctx.config.teller ? " https://cdn.teller.io" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'${teller}; frame-src 'self'${teller}; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'`;
+  // The visitor map on the Site analytics page fetches its tiles from CARTO; allowed only when that page is on.
+  const tiles = ctx.config.siteAnalytics ? " https://*.basemaps.cartocdn.com" : "";
+  const csp = `default-src 'self'; script-src 'self'${ctx.config.teller ? " https://cdn.teller.io" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'${teller}${tiles}; frame-src 'self'${teller}; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'`;
 
   // Security headers on every response.
   app.use("*", async (c, next) => {
@@ -172,7 +174,7 @@ function attr(value: string): string {
 function withBase(html: string, ctx: AppContext): string {
   const base = ctx.config.basePath;
   const tags = [`<base href="${attr(base)}/">`, `<meta name="adminak-base" content="${attr(base)}">`];
-  if (ctx.config.siteDashboardUrl) tags.push(`<meta name="adminak-site-dashboard" content="${attr(ctx.config.siteDashboardUrl)}">`);
+  if (ctx.config.siteAnalytics) tags.push(`<meta name="adminak-site-analytics" content="${attr(ctx.config.siteAnalytics)}">`);
   return html.replace(/<head>/i, `<head>\n    ${tags.join("\n    ")}`);
 }
 

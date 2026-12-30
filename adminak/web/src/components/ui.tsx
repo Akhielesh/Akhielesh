@@ -244,7 +244,7 @@ export function Stat({
         <span className="eyebrow truncate">{label}</span>
         {Icon ? <Icon className="size-4 shrink-0 text-muted" aria-hidden /> : null}
       </div>
-      <div className="display mt-2 truncate text-[30px] leading-none text-ink sm:text-[34px]">{value}</div>
+      <div className="display mt-2 max-w-full truncate text-[30px] leading-none text-ink sm:text-[34px]">{value}</div>
       {hint ? (
         <div className={cn("mt-1 text-[12.5px]", tone === "good" ? "text-good" : tone === "bad" ? "text-crit" : tone === "warn" ? "text-med" : "text-muted")}>{hint}</div>
       ) : null}

@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type {
   AccountDTO,
@@ -20,6 +23,7 @@ import { deleteMeta, getMeta } from "../src/server/db/index.js";
 import { totpCode } from "../src/server/security/totp.js";
 import { ensureSetupCode } from "../src/server/services/auth.js";
 import { SPEND_FILTER } from "../src/server/services/dashboard.js";
+import { createApp } from "../src/server/http/app.js";
 import { createHarness, setupOwner } from "./helpers.js";
 
 describe("auth", () => {
@@ -49,6 +53,24 @@ describe("auth", () => {
     const login = await h.json("POST", "/api/auth/login", { email: "owner@example.com", password: "correct horse battery staple 9" });
     expect(login.status).toBe(200);
     expect((await h.json("GET", "/api/overview")).status).toBe(200);
+  });
+
+  it("offers the website's analytics, and the map tiles it needs, only when SITE_ANALYTICS is set", async () => {
+    const page = async (env: Record<string, string>) => {
+      const h = createHarness({ env });
+      const web = fs.mkdtempSync(path.join(os.tmpdir(), "adminak-web-"));
+      fs.writeFileSync(path.join(web, "index.html"), "<html><head></head><body></body></html>");
+      h.ctx.config.webDist = web;
+      const res = await createApp(h.ctx).request("http://localhost:8787/", { headers: { "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15" } });
+      fs.rmSync(web, { recursive: true });
+      return { html: await res.text(), csp: res.headers.get("content-security-policy") ?? "" };
+    };
+    const off = await page({});
+    expect(off.html).not.toContain("adminak-site-analytics");
+    expect(off.csp).not.toContain("cartocdn");
+    const on = await page({ SITE_ANALYTICS: "akhielesh.com" });
+    expect(on.html).toContain('<meta name="adminak-site-analytics" content="akhielesh.com">');
+    expect(on.csp).toMatch(/connect-src 'self'[^;]* https:\/\/\*\.basemaps\.cartocdn\.com/);
   });
 
   it("serves the whole console under APP_URL's path (akhielesh.com/adminak)", async () => {

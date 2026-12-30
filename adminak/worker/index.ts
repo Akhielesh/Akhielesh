@@ -15,7 +15,7 @@ export interface Env {
   ADMINAK: DurableObjectNamespace<AdminakContainer>;
   BACKUP: R2Bucket;
   APP_URL?: string;
-  SITE_DASHBOARD_URL?: string;
+  SITE_ANALYTICS?: string;
   /** Optional settings and secrets, passed through to the container when present (see PASSTHROUGH). */
   [setting: string]: unknown;
 }
@@ -52,7 +52,7 @@ const PASSTHROUGH = [
 ] as const;
 
 const DEFAULT_APP_URL = "https://akhielesh.com/adminak";
-const DEFAULT_SITE_DASHBOARD_URL = "https://akhielesh.com/adminak/site/";
+const DEFAULT_SITE_ANALYTICS = "akhielesh.com";
 
 export function containerEnv(env: Env): Record<string, string> {
   const vars: Record<string, string> = {
@@ -62,7 +62,7 @@ export function containerEnv(env: Env): Record<string, string> {
     DATA_DIR: "/data",
     TRUST_PROXY: "true",
     APP_URL: env.APP_URL || DEFAULT_APP_URL,
-    SITE_DASHBOARD_URL: env.SITE_DASHBOARD_URL || DEFAULT_SITE_DASHBOARD_URL,
+    SITE_ANALYTICS: env.SITE_ANALYTICS || DEFAULT_SITE_ANALYTICS,
     BACKUP_URL: "http://backup.internal",
   };
   for (const name of PASSTHROUGH) {

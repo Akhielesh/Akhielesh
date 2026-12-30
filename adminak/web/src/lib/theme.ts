@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /**
  * Themes match akhielesh.com (light · dark · crt) and share its storage key, so a theme picked on
@@ -53,4 +53,15 @@ export function useTheme(): [ThemePref, (pref: ThemePref) => void] {
       setPref(next);
     },
   ];
+}
+
+/** The theme on screen right now, for things CSS variables can't reach (map tiles). */
+export function useResolvedTheme(): Theme {
+  return useSyncExternalStore(subscribeTheme, () => (document.documentElement.getAttribute("data-theme") as Theme | null) ?? "light");
+}
+
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
 }

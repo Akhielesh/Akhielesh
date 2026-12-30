@@ -3,6 +3,7 @@ import {
   BellRing,
   Briefcase,
   CalendarClock,
+  ChartNoAxesColumn,
   HeartPulse,
   House,
   Inbox,
@@ -17,6 +18,7 @@ import {
   WandSparkles,
   type LucideIcon,
 } from "lucide-react";
+import { SITE_ANALYTICS } from "../lib/base";
 
 export interface NavItem {
   to: string;
@@ -60,6 +62,9 @@ export const NAV: { section: string | null; items: NavItem[] }[] = [
       { to: "/rules", label: "Rules", icon: WandSparkles, description: "Custom alerts and filing" },
     ],
   },
+  ...(SITE_ANALYTICS
+    ? [{ section: "Website", items: [{ to: "/site", label: "Site analytics", icon: ChartNoAxesColumn, description: `Who's visiting ${SITE_ANALYTICS}` }] }]
+    : []),
   {
     section: "System",
     items: [
