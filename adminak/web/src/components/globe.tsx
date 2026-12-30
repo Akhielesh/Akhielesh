@@ -270,7 +270,7 @@ function Globe({ look, locations, home }: { look: (typeof LOOK)["light"]; locati
         </div>
       </div>
       <div className="border-t border-line sm:absolute sm:bottom-4 sm:left-4 sm:z-10 sm:w-[300px] sm:rounded-2xl sm:border sm:bg-surface/90 sm:backdrop-blur">
-        <h2 className="eyebrow px-4 pt-3.5 pb-2">Visitors by location</h2>
+        <h2 className="eyebrow px-4 pt-3.5 pb-2">Pageviews by location</h2>
         {locations.length === 0 ? (
           <p className="px-4 pb-4 text-[13px] text-muted">No locations in this range.</p>
         ) : (
